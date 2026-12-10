@@ -1,0 +1,16 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+# Ignored default folder with query files
+/queries/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+# Dann werden diese lokalen Dateien beim nächsten git add . ignoriert und nicht auf GitHub hochgeladen.
+.idea/
+*.iml
+target/
+# Das sorgt dafür, dass Git diese Datei komplett ignoriert. Sie wird niemals hochgeladen.
+.env
