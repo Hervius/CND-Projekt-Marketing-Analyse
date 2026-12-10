@@ -1,0 +1,43 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: marketing-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          # 1. Regel für die Marketing-API und das Frontend
+          - path: /marketing
+            pathType: Prefix
+            backend:
+              service:
+                name: marketing-service
+                port:
+                  number: 8080
+          # 2. Regel für die statische analyse.html (exakter Pfad)
+          - path: /analyse.html
+            pathType: Exact
+            backend:
+              service:
+                name: analyse-service
+                port:
+                  number: 8080
+          # 3. Regel für die Analyse-API (z.B. /analyse/umsatz)
+          - path: /analyse
+            pathType: Prefix
+            backend:
+              service:
+                name: analyse-service
+                port:
+                  number: 8080
+          # 4. Regel für das Marketing-Frontend (die Startseite)
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: marketing-service
+                port:
+                  number: 8080

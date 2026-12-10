@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: marketing-service
+  labels:
+    app: marketing-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: marketing-service
+  template:
+    metadata:
+      labels:
+        app: marketing-service
+    spec:
+      containers:
+        - name: marketing-service
+          # WICHTIG: Hier müsste später dein Docker-Image-Name stehen (z.B. aus GitLab)
+          # Für den lokalen Test in Docker Desktop nutzen wir das Image, das du gebaut hast.
+          image: marketing-marketing-service:latest
+          ports:
+            - containerPort: 8080
+          env:
+            # Das Secret aus der secret.yaml wird hier als Umgebungsvariable injiziert
+            - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jwt-secret
+                  key: jwt-secret
+            # Kafka-Verbindung (der Hostname 'kafka' wird später der Service-Name in K8s)
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka:9092"

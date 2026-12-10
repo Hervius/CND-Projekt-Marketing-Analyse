@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analyse-service
+  labels:
+    app: analyse-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: analyse-service
+  template:
+    metadata:
+      labels:
+        app: analyse-service
+    spec:
+      containers:
+        - name: analyse-service
+          # WICHTIG: Image-Name anpassen, falls dein Docker-Image anders heißt
+          image: marketing-analyse-service:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jwt-secret
+                  key: jwt-secret
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka:9092"
+            - name: SPRING_KAFKA_CONSUMER_GROUP_ID
+              value: "analyse-group"
+            - name: SPRING_KAFKA_CONSUMER_AUTO_OFFSET_RESET
+              value: "earliest"

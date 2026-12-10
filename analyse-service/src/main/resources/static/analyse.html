@@ -34,9 +34,18 @@
         <button onclick="logout()" style="background: #dc3545; margin-top: 20px;">Logout</button>
     </div>
 </div>
-
 <script>
-    // Login-Funktion (nutzt den AuthController vom Marketing-Service)
+    // Diese Funktion wird beim Laden der Seite aufgerufen
+    window.onload = function() {
+        const token = sessionStorage.getItem('jwtToken');
+        if (token) {
+            // Wenn ein Token existiert, überspringen wir das Login
+            document.getElementById('loginBereich').classList.add('hidden');
+            document.getElementById('analyseBereich').classList.remove('hidden');
+        }
+    };
+
+    // Login-Funktion (falls noch kein Token da ist)
     async function login() {
         const username = document.getElementById('username').value;
         const password = document.getElementById('password').value;
@@ -44,7 +53,6 @@
         fehlerDiv.innerText = '';
 
         try {
-            // WICHTIG: Wir rufen den Login-Endpunkt des Marketing-Service auf
             const response = await fetch('/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -63,16 +71,20 @@
         }
     }
 
-    // Umsatz-Funktion (ruft den Analyse-Service auf)
+    // Umsatz-Funktion
     async function ladeUmsatz() {
         const token = sessionStorage.getItem('jwtToken');
-        if (!token) return;
+        if (!token) {
+            // Falls der Token abgelaufen ist, zurück zum Login
+            document.getElementById('analyseBereich').classList.add('hidden');
+            document.getElementById('loginBereich').classList.remove('hidden');
+            return;
+        }
 
         const ergebnisDiv = document.getElementById('umsatzErgebnis');
         ergebnisDiv.innerText = 'Lade...';
 
         try {
-            // WICHTIG: Wir rufen den Analyse-Service auf
             const response = await fetch('/analyse/umsatz', {
                 headers: { 'Authorization': 'Bearer ' + token }
             });
@@ -93,5 +105,6 @@
         document.getElementById('loginBereich').classList.remove('hidden');
     }
 </script>
+
 </body>
 </html>
