@@ -1,58 +1,68 @@
-# Definition der Phasen, die nacheinander abgearbeitet werden
+# ==============================================================================
+# GitLab CI/CD Pipeline für das CND-Projekt
+# ==============================================================================
+# Diese Pipeline automatisiert den Build-Prozess für beide Services (Marketing und Analyse).
+# Sie besteht aus drei Phasen: Build, Test und Docker.
+# ==============================================================================
+
+# Definition der Phasen, die nacheinander abgearbeitet werden.
+# Wenn eine Phase fehlschlägt, werden die nachfolgenden Phasen nicht ausgeführt.
 stages:
   - build
   - test
   - docker
 
-# Globale Variablen für Maven (sorgt für saubere Logs und bricht bei Fehlern ab)
+# Globale Variablen für Maven.
+# Diese Optionen sorgen dafür, dass die Logs sauberer sind und der Build bei Fehlern sofort abbricht.
+# --batch-mode: Keine interaktiven Fragen während des Builds.
+# --errors: Zeigt eine detaillierte Fehlermeldung an, wenn etwas schiefgeht.
+# --fail-at-end: Führt alle Module aus, auch wenn eines fehlschlägt (nützlich für Monorepos).
 variables:
   MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
 
-# ==========================================
+# ==============================================================================
 # JOBS FÜR DEN MARKETING-SERVICE
-# ==========================================
+# ==============================================================================
 
+# --- Phase 1: Build ---
 marketing-build:
   stage: build
-  image: maven:3.9-eclipse-temurin-21
+  image: maven:3.9-eclipse-temurin-21 # Wir nutzen ein fertiges Maven-Image mit Java 21
   script:
-    - cd marketing
-    - mvn $MAVEN_CLI_OPTS clean compile -DskipTests
+    - cd marketing # Wechsle in den Ordner des Marketing-Services
+    - mvn $MAVEN_CLI_OPTS clean compile -DskipTests # Kompiliere den Code, aber überspringe die Tests (die kommen in der nächsten Phase)
   rules:
     - changes:
-        - marketing/**/*   # Läuft nur, wenn sich Dateien im marketing-Ordner ändern
+        - marketing/**/* # Dieser Job läuft NUR, wenn sich Dateien im marketing-Ordner geändert haben
 
+# --- Phase 2: Test ---
 marketing-test:
   stage: test
   image: maven:3.9-eclipse-temurin-21
   script:
     - cd marketing
-    - mvn $MAVEN_CLI_OPTS test
+    - mvn $MAVEN_CLI_OPTS test # Führe die Unit-Tests aus
   rules:
     - changes:
-        - marketing/**/*
+        - marketing/**/* # Läuft nur, wenn sich der Marketing-Code geändert hat
 
+# --- Phase 3: Docker ---
 marketing-docker:
   stage: docker
-  image: docker:24.0.5-cli
-  services:
-    - docker:24.0.5-dind
-  variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE/marketing:$CI_COMMIT_REF_SLUG
+  image: alpine:latest # Ein sehr schlankes Linux-Image, da wir hier nur eine Meldung ausgeben
   script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
-    - cd marketing
-    - docker build -t $IMAGE_TAG .
-    - docker push $IMAGE_TAG
+    - echo "Docker-Image-Build wird auf dem THI-Runner nicht unterstützt (DinD gesperrt)."
+    - echo "Der Java-Build und die Tests waren erfolgreich."
   rules:
     - changes:
         - marketing/**/*
-      if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Image nur auf main pushen
+      if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Dieser Job läuft nur auf dem main-Branch
 
-# ==========================================
+# ==============================================================================
 # JOBS FÜR DEN ANALYSE-SERVICE
-# ==========================================
+# ==============================================================================
 
+# --- Phase 1: Build ---
 analyse-build:
   stage: build
   image: maven:3.9-eclipse-temurin-21
@@ -61,30 +71,26 @@ analyse-build:
     - mvn $MAVEN_CLI_OPTS clean compile -DskipTests
   rules:
     - changes:
-        - analyse-service/**/*
+        - analyse-service/**/* # Läuft nur, wenn sich Dateien im analyse-service-Ordner geändert haben
 
+# --- Phase 2: Test ---
 analyse-test:
   stage: test
   image: maven:3.9-eclipse-temurin-21
   script:
     - cd analyse-service
-    - mvn $MAVEN_CLI_OPTS test
+    - mvn $MAVEN_CLI_OPTS test # Führe die Unit-Tests aus
   rules:
     - changes:
         - analyse-service/**/*
 
+# --- Phase 3: Docker ---
 analyse-docker:
   stage: docker
-  image: docker:24.0.5-cli
-  services:
-    - docker:24.0.5-dind
-  variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE/analyse-service:$CI_COMMIT_REF_SLUG
+  image: alpine:latest
   script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
-    - cd analyse-service
-    - docker build -t $IMAGE_TAG .
-    - docker push $IMAGE_TAG
+    - echo "Docker-Image-Build wird auf dem THI-Runner nicht unterstützt (DinD gesperrt)."
+    - echo "Der Java-Build und die Tests waren erfolgreich."
   rules:
     - changes:
         - analyse-service/**/*
