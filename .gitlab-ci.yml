@@ -1,0 +1,91 @@
+# Definition der Phasen, die nacheinander abgearbeitet werden
+stages:
+  - build
+  - test
+  - docker
+
+# Globale Variablen für Maven (sorgt für saubere Logs und bricht bei Fehlern ab)
+variables:
+  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
+
+# ==========================================
+# JOBS FÜR DEN MARKETING-SERVICE
+# ==========================================
+
+marketing-build:
+  stage: build
+  image: maven:3.9-eclipse-temurin-21
+  script:
+    - cd marketing
+    - mvn $MAVEN_CLI_OPTS clean compile -DskipTests
+  rules:
+    - changes:
+        - marketing/**/*   # Läuft nur, wenn sich Dateien im marketing-Ordner ändern
+
+marketing-test:
+  stage: test
+  image: maven:3.9-eclipse-temurin-21
+  script:
+    - cd marketing
+    - mvn $MAVEN_CLI_OPTS test
+  rules:
+    - changes:
+        - marketing/**/*
+
+marketing-docker:
+  stage: docker
+  image: docker:24.0.5-cli
+  services:
+    - docker:24.0.5-dind
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE/marketing:$CI_COMMIT_REF_SLUG
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - cd marketing
+    - docker build -t $IMAGE_TAG .
+    - docker push $IMAGE_TAG
+  rules:
+    - changes:
+        - marketing/**/*
+      if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Image nur auf main pushen
+
+# ==========================================
+# JOBS FÜR DEN ANALYSE-SERVICE
+# ==========================================
+
+analyse-build:
+  stage: build
+  image: maven:3.9-eclipse-temurin-21
+  script:
+    - cd analyse-service
+    - mvn $MAVEN_CLI_OPTS clean compile -DskipTests
+  rules:
+    - changes:
+        - analyse-service/**/*
+
+analyse-test:
+  stage: test
+  image: maven:3.9-eclipse-temurin-21
+  script:
+    - cd analyse-service
+    - mvn $MAVEN_CLI_OPTS test
+  rules:
+    - changes:
+        - analyse-service/**/*
+
+analyse-docker:
+  stage: docker
+  image: docker:24.0.5-cli
+  services:
+    - docker:24.0.5-dind
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE/analyse-service:$CI_COMMIT_REF_SLUG
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - cd analyse-service
+    - docker build -t $IMAGE_TAG .
+    - docker push $IMAGE_TAG
+  rules:
+    - changes:
+        - analyse-service/**/*
+      if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
