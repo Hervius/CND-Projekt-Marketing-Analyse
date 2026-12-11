@@ -14,6 +14,23 @@ services:
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
 
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_USER: marketing_user
+      POSTGRES_PASSWORD: marketing_password
+      POSTGRES_DB: marketing_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U marketing_user -d marketing_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   marketing-service:
     build:
       context: .
@@ -23,6 +40,10 @@ services:
     environment:
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_SECRET=${JWT_SECRET}
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/marketing_db
+      - SPRING_DATASOURCE_USERNAME=marketing_user
+      - SPRING_DATASOURCE_PASSWORD=marketing_password
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
 
   analyse-service:
     build:
@@ -46,3 +67,6 @@ services:
     depends_on:
       - marketing-service
       - analyse-service
+
+volumes:
+  postgres-data:
