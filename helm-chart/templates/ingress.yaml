@@ -1,0 +1,39 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: marketing-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - http:
+        paths:
+          - path: /marketing
+            pathType: Prefix
+            backend:
+              service:
+                name: marketing-service
+                port:
+                  number: {{ .Values.marketing.service.port }}
+          - path: /analyse.html
+            pathType: Exact
+            backend:
+              service:
+                name: analyse-service
+                port:
+                  number: {{ .Values.analyse.service.port }}
+          - path: /analyse
+            pathType: Prefix
+            backend:
+              service:
+                name: analyse-service
+                port:
+                  number: {{ .Values.analyse.service.port }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: marketing-service
+                port:
+                  number: {{ .Values.marketing.service.port }}

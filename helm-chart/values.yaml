@@ -1,0 +1,27 @@
+# Globale Einstellungen
+global:
+  jwtSecret: "MeinSuperGeheimerSchluesselFuerDasProjekt123!"
+  kafkaUrl: "kafka:9092"
+
+# Marketing-Service Einstellungen
+marketing:
+  replicaCount: 1
+  image:
+    repository: marketing-marketing-service
+    tag: latest
+  service:
+    port: 8080
+
+# Analyse-Service Einstellungen
+analyse:
+  replicaCount: 1
+  image:
+    repository: marketing-analyse-service
+    tag: latest
+  service:
+    port: 8080
+
+# Ingress Einstellungen
+ingress:
+  enabled: true
+  className: "nginx"

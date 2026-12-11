@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analyse-service
+  labels:
+    app: analyse-service
+spec:
+  replicas: {{ .Values.analyse.replicaCount }}
+  selector:
+    matchLabels:
+      app: analyse-service
+  template:
+    metadata:
+      labels:
+        app: analyse-service
+    spec:
+      containers:
+        - name: analyse-service
+          image: "{{ .Values.analyse.image.repository }}:{{ .Values.analyse.image.tag }}"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jwt-secret
+                  key: jwt-secret
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: {{ .Values.global.kafkaUrl | quote }}
+            - name: SPRING_KAFKA_CONSUMER_GROUP_ID
+              value: "analyse-group"

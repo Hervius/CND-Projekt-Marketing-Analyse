@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: marketing-service
+  labels:
+    app: marketing-service
+spec:
+  replicas: {{ .Values.marketing.replicaCount }}
+  selector:
+    matchLabels:
+      app: marketing-service
+  template:
+    metadata:
+      labels:
+        app: marketing-service
+    spec:
+      containers:
+        - name: marketing-service
+          image: "{{ .Values.marketing.image.repository }}:{{ .Values.marketing.image.tag }}"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jwt-secret
+                  key: jwt-secret
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: {{ .Values.global.kafkaUrl | quote }}

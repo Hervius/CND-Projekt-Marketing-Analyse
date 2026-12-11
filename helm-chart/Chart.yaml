@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cnd-projekt
+description: Ein Helm-Chart für das CND-Projekt (Marketing- und Analyse-Service)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
