@@ -17,6 +17,7 @@ spec:
       containers:
         - name: marketing-service
           image: "{{ .Values.marketing.image.repository }}:{{ .Values.marketing.image.tag }}"
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           env:
@@ -27,3 +28,19 @@ spec:
                   key: jwt-secret
             - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
               value: {{ .Values.global.kafkaUrl | quote }}
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:postgresql://postgres:5432/marketingdb"
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_USER
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              value: "update"
+            - name: SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION
+              value: "true"

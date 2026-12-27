@@ -17,6 +17,7 @@ spec:
       containers:
         - name: analyse-service
           image: "{{ .Values.analyse.image.repository }}:{{ .Values.analyse.image.tag }}"
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           env:
