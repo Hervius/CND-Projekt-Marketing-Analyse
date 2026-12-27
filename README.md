@@ -198,7 +198,9 @@ helm-chart/
     ├── analyse-deployment.yaml
     ├── analyse-service.yaml
     ├── ingress.yaml
-    └── secret.yaml
+    ├── secret.yaml
+    ├── kafka.yaml
+    └── postgres.yaml
 ```
 
 
@@ -235,14 +237,16 @@ helm install cnd-projekt ./helm-chart \
   --set ingress.className=nginx
 ```
 
-**Hinweis:** Das Kafka-StatefulSet (`kafka.yaml`) ist nicht im Helm-Chart enthalten und wird separat mit `kubectl apply -f kubernetes/kafka.yaml` deployt. Alternativ kann Kafka als gemeinsames Team-Artefakt außerhalb dieses Charts betrieben werden.
+**Hinweis:** Kafka wird als StatefulSet im Helm-Chart mitdeployt (`helm-chart/templates/kafka.yaml`). Die Kafka-URL ist über `global.kafkaUrl` in `values.yaml` konfigurierbar.
+
+**PostgreSQL:** Wird ebenfalls als StatefulSet im Helm-Chart mitdeployt (`helm-chart/templates/postgres.yaml` mit Secret, Service und StatefulSet). Der Marketing-Service verbindet sich über `SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/marketingdb`. Hibernate legt die Tabelle `produkt` automatisch an (`SPRING_JPA_HIBERNATE_DDL_AUTO=update`).
 
 
 ## 🧪 Tests
 
 -   **Analyse-Service:** `AnalyseServiceApplicationTests` (`analyse-service/src/test/java/com/example/analyseservice/`)
 
--   **Marketing-Service:** Unit-Tests im Modul `marketing/src/test` (bitte prüfen/ergänzen, falls noch nicht vorhanden)
+-   **Marketing-Service:** `MarketingApplicationTests` (`marketing/src/test/java/com/example/marketing/`)
 
 Die Tests werden in der GitLab-CI ausgeführt.
 
@@ -295,13 +299,12 @@ Für einen Cluster (z. B. Docker Desktop Kubernetes) müssen die Images lokal ve
 └── README.md
 ```
 
+> Hinweis: `postgres.yaml` liegt nur im Helm-Chart (`helm-chart/templates/postgres.yaml`), nicht im `kubernetes/`-Ordner.
+
 ---
 
 ## 🔐 Sicherheitskonzept
 
 - **JWT (OAuth2 Resource Server):** Beide Services validieren JWTs. Das Secret wird über die Umgebungsvariable `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_SECRET` injiziert (in Docker Compose über `.env`, in Kubernetes über das `Secret` `jwt-secret`).
-- **Docker:** Dockerfiles basieren auf einem allgemeinen Basis-Image; der Container läuft mit einem Non-root-Benutzer (bitte im Dockerfile verifizieren).
+- **Docker:** Die Dockerfiles nutzen einen Multi-Stage-Build mit `eclipse-temurin:21-jre-alpine` als Runtime-Basis-Image. Der Container läuft als Non-root-Benutzer `appuser` (angelegt via `addgroup`/`adduser`).
 - **Kubernetes:** Secrets werden nicht im Klartext in Deployments hinterlegt, sondern über `secretKeyRef` referenziert.
-
-
-**Hinweis:** Die beiden Stellen mit „bitte prüfen/ergänzen" und „bitte im Dockerfile verifizieren" sind bewusst als Erinnerung stehen geblieben. Sobald du das geprüft hast, kannst du sie durch konkrete Aussagen ersetzen (z. B. „Der Container läuft als Non-root-Benutzer `appuser`").
