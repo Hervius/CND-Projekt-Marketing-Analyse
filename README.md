@@ -186,17 +186,18 @@ kubectl apply -f kubernetes/
 Das Helm-Chart liegt im Verzeichnis `helm-chart/` und macht die Kubernetes-Manifeste konfigurierbar.
 
 **Struktur:**
+
 helm-chart/
-├── Chart.yaml # Chart-Metadaten (Name: cnd-projekt, Version 0.1.0)
-├── values.yaml # Konfigurierbare Werte
+├── Chart.yaml          # Chart-Metadaten (Name: cnd-projekt, Version 0.1.0)
+├── values.yaml         # Konfigurierbare Werte
 ├── .helmignore
 └── templates/
-├── marketing-deployment.yaml
-├── marketing-service.yaml
-├── analyse-deployment.yaml
-├── analyse-service.yaml
-├── ingress.yaml
-└── secret.yaml
+    ├── marketing-deployment.yaml
+    ├── marketing-service.yaml
+    ├── analyse-deployment.yaml
+    ├── analyse-service.yaml
+    ├── ingress.yaml
+    └── secret.yaml
 
 
 **Konfigurierbare Werte (`values.yaml`):**
@@ -268,25 +269,25 @@ Für einen Cluster (z. B. Docker Desktop Kubernetes) müssen die Images lokal ve
 
 ## 📁 Repository-Struktur
 .
-├── analyse-service/ # Analyse-Service (Spring Boot, hexagonal)
-├── marketing/ # Marketing-Service (Spring Boot, hexagonal)
-│ ├── docker-compose.yml # Docker Compose (nginx, Kafka, PostgreSQL, Services)
-│ ├── Dockerfile
-│ ├── nginx.conf
-│ └── ...
-├── helm-chart/ # Helm-Chart (konfigurierbare K8s-Manifeste)
-│ ├── Chart.yaml
-│ ├── values.yaml
-│ └── templates/
-├── kubernetes/ # Roh-Kubernetes-Manifeste
-│ ├── marketing-deployment.yaml
-│ ├── marketing-service.yaml
-│ ├── analyse-deployment.yaml
-│ ├── analyse-service.yaml
-│ ├── kafka.yaml
-│ ├── secret.yaml
-│ └── ingress.yaml
-├── .gitlab-ci.yml # CI/CD-Pipeline
+├── analyse-service/          # Analyse-Service (Spring Boot, hexagonal)
+├── marketing/                # Marketing-Service (Spring Boot, hexagonal)
+│   ├── docker-compose.yml    # Docker Compose (nginx, Kafka, PostgreSQL, Services)
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── ...
+├── helm-chart/               # Helm-Chart (konfigurierbare K8s-Manifeste)
+│   ├── Chart.yaml
+│   ├── values.yaml
+│   └── templates/
+├── kubernetes/               # Roh-Kubernetes-Manifeste
+│   ├── marketing-deployment.yaml
+│   ├── marketing-service.yaml
+│   ├── analyse-deployment.yaml
+│   ├── analyse-service.yaml
+│   ├── kafka.yaml
+│   ├── secret.yaml
+│   └── ingress.yaml
+├── .gitlab-ci.yml            # CI/CD-Pipeline
 └── README.md
 
 ---
