@@ -187,6 +187,7 @@ Das Helm-Chart liegt im Verzeichnis `helm-chart/` und macht die Kubernetes-Manif
 
 **Struktur:**
 
+```text
 helm-chart/
 ├── Chart.yaml          # Chart-Metadaten (Name: cnd-projekt, Version 0.1.0)
 ├── values.yaml         # Konfigurierbare Werte
@@ -198,6 +199,7 @@ helm-chart/
     ├── analyse-service.yaml
     ├── ingress.yaml
     └── secret.yaml
+```
 
 
 **Konfigurierbare Werte (`values.yaml`):**
@@ -268,6 +270,8 @@ Für einen Cluster (z. B. Docker Desktop Kubernetes) müssen die Images lokal ve
 **Optional:** Helm-Chart-Linting (`helm lint ./helm-chart`) und Packaging (`helm package ./helm-chart`) können in die Pipeline aufgenommen werden.
 
 ## 📁 Repository-Struktur
+
+```text
 .
 ├── analyse-service/          # Analyse-Service (Spring Boot, hexagonal)
 ├── marketing/                # Marketing-Service (Spring Boot, hexagonal)
@@ -289,6 +293,7 @@ Für einen Cluster (z. B. Docker Desktop Kubernetes) müssen die Images lokal ve
 │   └── ingress.yaml
 ├── .gitlab-ci.yml            # CI/CD-Pipeline
 └── README.md
+```
 
 ---
 
