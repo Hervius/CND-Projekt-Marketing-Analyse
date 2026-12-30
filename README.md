@@ -299,8 +299,7 @@ Für einen Cluster (z. B. Docker Desktop Kubernetes) müssen die Images lokal ve
 └── README.md
 ```
 
-> Hinweis: `postgres.yaml` liegt nur im Helm-Chart (`helm-chart/templates/postgres.yaml`), nicht im `kubernetes/`-Ordner.
-
+> Hinweis: `postgres.yaml` liegt sowohl im Helm-Chart (`helm-chart/templates/postgres.yaml`) als auch im `kubernetes/`-Ordner (`kubernetes/postgres.yaml`).
 ---
 
 ## 🔐 Sicherheitskonzept
