@@ -138,9 +138,11 @@ Starte die Anwendung mit Docker Compose:
 docker compose up --build -d
 ```
 
-**Marketing-Frontend:** [http://localhost/](http://localhost/)
+**Marketing-Frontend (Docker Compose):** [http://localhost:8080/](http://localhost:8080/)
 
-**Analyse-Frontend:** [http://localhost/analyse.html](http://localhost/analyse.html)
+**Analyse-Frontend (Docker Compose):** [http://localhost:8080/analyse.html](http://localhost:8080/analyse.html)
+
+> Hinweis: Bei Kubernetes-Deployment (Ingress) läuft die Anwendung auf Port 80: `http://localhost/` bzw. `http://localhost/analyse.html`.
 
 ### Login:
 
@@ -160,6 +162,10 @@ Die Kubernetes-Manifeste liegen im Verzeichnis `kubernetes/`:
 | `kafka.yaml` | Service (Headless) + StatefulSet | Kafka-Broker (`apache/kafka:4.0.0`, KRaft-Modus) |
 | `secret.yaml` | Secret (Opaque) | JWT-Secret (`jwt-secret`) |
 | `ingress.yaml` | Ingress | Routing: `/marketing`, `/analyse`, `/analyse.html`, `/` |
+
+**Zugriff über Ingress (Kubernetes):**
+- Marketing: `http://localhost/`
+- Analyse: `http://localhost/analyse.html`
 
 **Deployment (Roh-Manifeste):**
 
