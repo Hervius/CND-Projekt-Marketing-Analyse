@@ -124,11 +124,18 @@
 
             produkte.forEach(produkt => {
                 const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${produkt.id}</td>
-                    <td>${produkt.name}</td>
-                    <td class="rabatt">${produkt.preis.toFixed(2)} €</td>
-                `;
+
+                const tdId = document.createElement('td');
+                tdId.textContent = produkt.id;
+
+                const tdName = document.createElement('td');
+                tdName.textContent = produkt.name;
+
+                const tdPreis = document.createElement('td');
+                tdPreis.className = 'rabatt';
+                tdPreis.textContent = produkt.preis.toFixed(2) + ' €';
+
+                row.append(tdId, tdName, tdPreis);
                 tbody.appendChild(row);
             });
 
